@@ -70,7 +70,7 @@ h2{font-size:22px;line-height:1.3;margin-bottom:8px}
 #zoo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
 #zoo button{padding:10px 4px 8px;border-radius:20px;line-height:1.3;font-size:15px;border:2px solid transparent}
 #zoo button[aria-pressed=true]{border-color:#ff9d6b}
-#zoo svg{width:78px;max-width:100%;height:auto;display:block;margin:0 auto 4px}
+#zoo svg{width:88px;max-width:100%;height:auto;display:block;margin:0 auto 4px}
 #zoo small{display:block;font-size:13px;color:var(--soft)}
 label.sw{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:6px;cursor:pointer}
 label.sw input{width:24px;height:24px;accent-color:#e8753f;flex:none}
@@ -129,7 +129,7 @@ dialog::backdrop{background:#10201bb0}
   <p id="ver"></p>
 </div></div>
 
-<dialog id="card" aria-labelledby="dName"><svg id="dPic" viewBox="0 0 100 100" aria-hidden="true"></svg><h2 id="dName" style="text-align:center"></h2><p class="sub" id="dSub" style="text-align:center"></p><ul id="dList"></ul><div class="acts"><button id="dBuddy"></button><button id="dNo">닫기</button></div></dialog>
+<dialog id="card" aria-labelledby="dName"><svg id="dPic" viewBox="-2 -14 104 116" aria-hidden="true"></svg><h2 id="dName" style="text-align:center"></h2><p class="sub" id="dSub" style="text-align:center"></p><ul id="dList"></ul><div class="acts"><button id="dBuddy"></button><button id="dNo">닫기</button></div></dialog>
 <div id="upd" role="status" hidden><span>새 버전이 나왔어요</span><button id="updGo">새로 열기</button></div>
 <div id="fx" aria-hidden="true"></div>
 <div id="toast" role="status" hidden></div>
@@ -140,37 +140,47 @@ const rand=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const E='#3b3340';
 
-/* friends: name, how special (0 often, 1 sometimes, 2 rarely), body, belly, extra shapes behind the head, nose */
-const tri=(c,i)=>`<path d="M24 34 22 6 46 18Z" fill="${c}"/><path d="M76 34 78 6 54 18Z" fill="${c}"/><path d="M28 24 27 13 37 18Z" fill="${i}"/><path d="M72 24 73 13 63 18Z" fill="${i}"/>`;
-const round=(c,i,r=11,x=24,y=20)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${100-x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r*.55}" fill="${i}"/><circle cx="${100-x}" cy="${y}" r="${r*.55}" fill="${i}"/>`;
-const smile=(y=50)=>`<path d="M44 ${y}Q47 ${y+5} 50 ${y}Q53 ${y+5} 56 ${y}" fill="none" stroke="${E}" stroke-width="2.200" stroke-linecap="round"/>`;
-const nose=(c='#e8788c')=>`<path d="M46.500 45H53.500L50 49Z" fill="${c}" stroke="${c}" stroke-width="1.500" stroke-linejoin="round"/>`+smile();
-const muzzle=(b,c=E)=>`<ellipse cx="50" cy="50" rx="12" ry="8.500" fill="${b}"/><ellipse cx="50" cy="46.500" rx="4" ry="2.800" fill="${c}"/>`+smile(50.5);
-const beak=(w=6,c='#ff9a3d')=>`<path d="M${50-w} 45H${50+w}L50 53Z" fill="${c}" stroke="${c}" stroke-width="2.500" stroke-linejoin="round"/>`;
-const feet=c=>`<path d="M40 95H32M60 95H68" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`;
+/* baby friends, all on the same 100 x 100 stage: a big head at 50 44, a tiny body at 50 85.
+   name, how special (0 often, 1 sometimes, 2 rarely), fur, tummy, behind the head, nose and mouth, in front, mask under the eyes, tail behind the body */
+const soft=(d,c,w=4)=>`<path d="${d}" fill="${c}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`;
+const tri=(c,i)=>soft('M17 32 17 9 40 17Z',c,7)+soft('M83 32 83 9 60 17Z',c,7)+soft('M21 24 21 14 31 18Z',i,3)+soft('M79 24 79 14 69 18Z',i,3);
+const round=(c,i,r=12,x=20,y=18)=>[x,100-x].map(X=>`<circle cx="${X}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${X}" cy="${y+1}" r="${r*.58}" fill="${i}"/>`).join('');
+const smile=(y=59.5,w=3.6)=>`<path d="M${50-w*2} ${y}Q${50-w} ${y+4} 50 ${y}Q${50+w} ${y+4} ${50+w*2} ${y}" fill="none" stroke="${E}" stroke-width="1.900" stroke-linecap="round"/>`;
+const open=(y=60)=>`<path d="M45 ${y}H55Q55 ${y+7.5} 50 ${y+7.5}T45 ${y}Z" fill="#d9566e" stroke="${E}" stroke-width="1.500" stroke-linejoin="round"/><path d="M47.500 ${y+5.5}Q50 ${y+3.5} 52.500 ${y+5.5}Q51.500 ${y+7} 50 ${y+7}T47.500 ${y+5.5}Z" fill="#ff9fb0"/>`;
+const nose=(c='#f28a9d')=>soft('M47.800 56H52.200L50 58Z',c,1.8)+smile();
+const muzzle=(b,c=E)=>`<ellipse cx="50" cy="60" rx="11" ry="7.500" fill="${b}"/><ellipse cx="50" cy="56.500" rx="3.600" ry="2.500" fill="${c}"/><circle cx="49" cy="55.800" r=".8" fill="#fff" opacity=".8"/>`+smile(60.5,3);
+const beak=(c='#ffa03d',w=4.5)=>soft(`M${50-w} 56H${50+w}L50 61Z`,c,3)+`<path d="M${50-w} 57.500H${50+w}" stroke="#e07a1e" stroke-width="1.100" stroke-linecap="round"/>`;
+const curl=c=>`<path d="M50 14Q42 6 48 1Q55 0 53 6Q51 9 49 7" fill="none" stroke="${c}" stroke-width="3.200" stroke-linecap="round"/>`;
+const bow=(c,x=50,y=76)=>`<g transform="translate(${x} ${y})"><path d="M0 0C-5 -6 -11 -5 -10 0S-5 6 0 0C5 6 11 5 10 0S5 -6 0 0Z" fill="${c}"/><circle r="2.300" fill="#fff" opacity=".9"/></g>`;
 const PET={
-chick:['병아리',0,'#ffe04f','#fff3a8',`<path d="M50 14Q40 4 46 0Q50 4 50 8Q54 0 59 3Q58 10 50 14Z" fill="#ffb72b"/>`,beak(),feet('#ff9a3d')],
-duck:['아기 오리',0,'#fff6c9','#ffffff',`<path d="M50 16Q44 2 56 3Q52 8 54 15Z" fill="#fff6c9"/>`,`<ellipse cx="50" cy="48.500" rx="11" ry="5" fill="#ffa63d"/><path d="M41 48.500H59" stroke="#d97a1c" stroke-width="1.500"/>`,feet('#ffa63d')],
-rabbit:['토끼',0,'#ffffff','#ffeaf0',`<ellipse cx="37" cy="12" rx="8" ry="22" fill="#fff" transform="rotate(-8 37 12)"/><ellipse cx="63" cy="12" rx="8" ry="22" fill="#fff" transform="rotate(8 63 12)"/><ellipse cx="37" cy="13" rx="4" ry="15" fill="#ffb3c3" transform="rotate(-8 37 13)"/><ellipse cx="63" cy="13" rx="4" ry="15" fill="#ffb3c3" transform="rotate(8 63 13)"/>`,nose(),''],
-bear:['아기 곰',0,'#ffcf9c','#fff2df',round('#ffcf9c','#ffab9e'),muzzle('#fff2df'),''],
-cat:['고양이',0,'#ffc27a','#fff4e3',tri('#ffc27a','#ff9f9f'),nose(),`<path d="M50 14V23M41 15 43 22M59 15 57 22" stroke="#e8964a" stroke-width="3.500" stroke-linecap="round"/><path d="M27 45 15 43M27 50 16 52M73 45 85 43M73 50 84 52" stroke="${E}" stroke-width="1.300" stroke-linecap="round"/>`],
-dog:['강아지',0,'#fbe9cf','#ffffff','',muzzle('#fff'),`<path d="M27 20Q10 18 12 42Q14 54 23 48Q28 36 27 20Z" fill="#c99867"/><path d="M73 20Q90 18 88 42Q86 54 77 48Q72 36 73 20Z" fill="#c99867"/>`],
-frog:['개구리',0,'#a5dd84','#e9f8d8',`<circle cx="34" cy="18" r="11" fill="#a5dd84"/><circle cx="66" cy="18" r="11" fill="#a5dd84"/>`,`<path d="M38 47Q50 57 62 47" fill="none" stroke="${E}" stroke-width="2.400" stroke-linecap="round"/>`,`<circle cx="34" cy="17" r="6.500" fill="#fff"/><circle cx="66" cy="17" r="6.500" fill="#fff"/><circle cx="35" cy="18" r="3.500" fill="${E}"/><circle cx="65" cy="18" r="3.500" fill="${E}"/>`],
-pig:['아기 돼지',0,'#ffc1cf','#ffe3ea',`<path d="M26 28 22 8 44 17Z" fill="#ff9fb4"/><path d="M74 28 78 8 56 17Z" fill="#ff9fb4"/>`,`<ellipse cx="50" cy="48" rx="10" ry="7" fill="#ff9fb4"/><circle cx="46" cy="48" r="1.800" fill="${E}"/><circle cx="54" cy="48" r="1.800" fill="${E}"/>`,''],
-turtle:['거북이',0,'#bfe59a','#fff0b8',`<ellipse cx="50" cy="74" rx="37" ry="25" fill="#5fb08c"/><path d="M20 66Q24 74 18 82M80 66Q76 74 82 82" stroke="#8fd0b0" stroke-width="4" fill="none" stroke-linecap="round"/>`,smile(47),''],
-penguin:['펭귄',0,'#7f97d8','#ffffff','',beak(5),`<path d="M24 66Q10 76 17 86Q26 82 28 72ZM76 66Q90 76 83 86Q74 82 72 72Z" fill="#6a82c4"/>`+feet('#ff9a3d'),`<path d="M50 28Q42 18 33 26T36 54Q50 62 64 54T67 26T50 28Z" fill="#fff"/>`],
-panda:['판다',1,'#ffffff','#ffffff',round('#4a4555','#4a4555'),nose(E),`<path d="M27 66Q14 74 20 84Q30 82 32 72ZM73 66Q86 74 80 84Q70 82 68 72Z" fill="#4a4555"/>`,`<ellipse cx="37" cy="40" rx="8" ry="9.500" fill="#4a4555" transform="rotate(20 37 40)"/><ellipse cx="63" cy="40" rx="8" ry="9.500" fill="#4a4555" transform="rotate(-20 63 40)"/>`,'#fff'],
-fox:['여우',1,'#ff9f5e','#fff4e3',tri('#ff9f5e','#5a4048')+'<path d="M70 82Q96 88 94 62Q88 60 80 70Z" fill="#ff9f5e"/><path d="M94 62Q86 60 83 67L92 74Z" fill="#fff"/>',nose(E),'',`<path d="M22 44Q32 42 50 50Q68 42 78 44Q74 63 50 63T22 44Z" fill="#fff4e3"/>`],
-owl:['부엉이',1,'#cda47c','#f8e6c8',`<path d="M24 32 22 8 44 18ZM76 32 78 8 56 18Z" fill="#a87c54"/>`,beak(4),`<path d="M42 72 46 76 50 72 54 76 58 72M42 81 46 85 50 81 54 85 58 81" fill="none" stroke="#cda47c" stroke-width="2.200"/>`,`<circle cx="38" cy="40" r="11.500" fill="#fff"/><circle cx="62" cy="40" r="11.500" fill="#fff"/>`],
-koala:['코알라',1,'#b9c5d8','#eef3f9',round('#b9c5d8','#f3dbe4',16,20,28),`<ellipse cx="50" cy="46" rx="5.500" ry="7.500" fill="#5a5668"/><path d="M45 56Q50 59 55 56" fill="none" stroke="${E}" stroke-width="2" stroke-linecap="round"/>`,''],
-hedgehog:['고슴도치',1,'#fbe3c4','#fff6e8',`<path d="M50 4 41 12 31 7 27 18 15 18 17 30 6 36 14 46 5 56 16 63 11 76 24 80 26 92H74L76 80 89 76 84 63 95 56 86 46 94 36 83 30 85 18 73 18 69 7 59 12Z" fill="#a87c5c"/>`,muzzle('#fff6e8'),''],
-dino:['아기 공룡',2,'#86d6b4','#fff3b8',`<path d="M50 0 42 14H58ZM30 6 28 21 42 14ZM70 6 72 21 58 14Z" fill="#ff9d6b"/><path d="M70 84Q92 90 96 74Q86 78 74 70Z" fill="#86d6b4"/>`,`<circle cx="46" cy="45" r="1.400" fill="${E}"/><circle cx="54" cy="45" r="1.400" fill="${E}"/><path d="M41 50Q50 57 59 50" fill="none" stroke="${E}" stroke-width="2.200" stroke-linecap="round"/>`,''],
-dragon:['아기 용',2,'#c3a6f2','#fff0c2',`<path d="M30 68Q6 44 4 68Q12 66 14 76Q22 72 30 82ZM70 68Q94 44 96 68Q88 66 86 76Q78 72 70 82Z" fill="#9f7fe0"/><path d="M32 20Q24 10 28 0Q36 6 42 15ZM68 20Q76 10 72 0Q64 6 58 15Z" fill="#ffd23f"/>`,`<circle cx="46" cy="45" r="1.400" fill="${E}"/><circle cx="54" cy="45" r="1.400" fill="${E}"/><path d="M42 50Q50 56 58 50" fill="none" stroke="${E}" stroke-width="2.200" stroke-linecap="round"/><path d="M54 53 56.500 57.500 58 51Z" fill="#fff"/>`,''],
-unicorn:['유니콘',2,'#ffffff','#fff0f7',`<path d="M26 28 27 8 42 17ZM74 28 73 8 58 17Z" fill="#fff"/><path d="M72 20Q92 26 86 48Q94 60 84 72Q78 56 74 48Z" fill="#a9d8ff"/><path d="M70 18Q84 28 78 46Q84 58 78 64Q72 50 70 40Z" fill="#ffb3d1"/>`,`<ellipse cx="50" cy="50" rx="12" ry="7.500" fill="#ffe0ec"/><circle cx="46" cy="49" r="1.500" fill="${E}"/><circle cx="54" cy="49" r="1.500" fill="${E}"/>`,`<path d="M50 -8 44 17H56Z" fill="#ffd23f"/><path d="M46.500 8 54 5M45 14 55.500 11" stroke="#fff" stroke-width="2"/><path d="M50 17Q38 14 31 24Q42 26 50 17Z" fill="#c3a6f2"/>`]};
+chick:['병아리',0,'#ffe45c','#fff6b8',`<path d="M50 15Q38 7 43 0Q49 2 50 8Q53 -2 60 1Q61 9 50 15Z" fill="#ffc52e"/>`,beak(),'','',soft('M30 80 18 76 28 90Z','#ffd637',5)+soft('M70 80 82 76 72 90Z','#ffd637',5)],
+duck:['아기 오리',0,'#fff3a6','#fffbe0',`<path d="M48 15Q38 4 50 1Q48 6 54 5Q60 8 53 15Z" fill="#ffe27a"/>`,`<path d="M39 57Q50 51 61 57Q60 63 50 63T39 57Z" fill="#ffa63d"/><path d="M41 58Q50 61 59 58" fill="none" stroke="#e07a1e" stroke-width="1.200" stroke-linecap="round"/>`,bow('#8cc4f5'),'',soft('M70 84 84 76 76 92Z','#fff3a6',5)],
+rabbit:['아기 토끼',0,'#fffaf6','#ffe9ef',`<g transform="rotate(-10 34 14)"><ellipse cx="34" cy="8" rx="9.500" ry="21" fill="#fffaf6"/><ellipse cx="34" cy="10" rx="5" ry="14" fill="#ffc1cf"/></g><path d="M57 18Q58 -10 72 -8Q84 -4 90 14Q94 24 86 24Q80 20 76 12Q74 18 72 22Z" fill="#fffaf6"/><path d="M66 12Q66 -2 72 -2Q80 2 84 14Q78 8 74 5Q71 8 70 16Z" fill="#ffc1cf"/>`,nose()+'<path d="M48.300 61.500H51.700V65H48.300Z" fill="#fff" stroke="#3b3340" stroke-width=".8" stroke-linejoin="round"/>',bow('#ff9fb2'),'','<circle cx="71" cy="88" r="6.500" fill="#fff"/>'],
+bear:['아기 곰',0,'#ffd6a6','#fff4e2',round('#ffd6a6','#ffb0a2'),muzzle('#fff4e2'),curl('#eeb377')],
+cat:['아기 고양이',0,'#ffd09a','#fff6e8',tri('#ffd09a','#ffa9ae'),nose(),`<path d="M50 14V23M42 15 43.500 21M58 15 56.500 21" stroke="#f0a45c" stroke-width="3.200" stroke-linecap="round"/><path d="M16 56 7 54M16 61 8 63M84 56 93 54M84 61 92 63" stroke="${E}" stroke-width="1.200" stroke-linecap="round" opacity=".7"/><path d="M34 74Q50 81 66 74" fill="none" stroke="#f0708a" stroke-width="3.500" stroke-linecap="round"/><circle cx="50" cy="80" r="3.800" fill="#ffd23f"/><path d="M50 80V83" stroke="${E}" stroke-width="1.200"/>`,'',`<path d="M68 90Q88 92 85 76Q84 70 79 73" fill="none" stroke="#ffd09a" stroke-width="7" stroke-linecap="round"/>`],
+dog:['강아지',0,'#fff0d9','#ffffff','',muzzle('#fff')+`<path d="M47 64.500H53V68Q53 71 50 71T47 68Z" fill="#ff9fb0"/>`,`<path d="M22 20Q4 18 5 42Q6 58 16 54Q24 46 26 28Z" fill="#d9a877"/><path d="M78 20Q96 18 95 42Q94 58 84 54Q76 46 74 28Z" fill="#d9a877"/>`,`<ellipse cx="67" cy="47" rx="12.500" ry="14" fill="#e6bd90"/>`,`<path d="M68 88Q82 88 82 76" fill="none" stroke="#fff0d9" stroke-width="7" stroke-linecap="round"/>`],
+frog:['아기 개구리',0,'#b4e692','#f1fbe2',`<circle cx="30" cy="20" r="14" fill="#b4e692"/><circle cx="70" cy="20" r="14" fill="#b4e692"/>`,`<path d="M37 52Q50 64 63 52" fill="none" stroke="${E}" stroke-width="2.100" stroke-linecap="round"/>`,`<path d="M50 14Q44 6 50 2Q56 6 50 14Z" fill="#7cc65a"/>`],
+pig:['아기 돼지',0,'#ffcfd9','#ffe8ee',soft('M20 30 15 11 39 17Z','#ffb3c3',6)+soft('M80 30 85 11 61 17Z','#ffb3c3',6),`<ellipse cx="50" cy="58" rx="9.500" ry="6.800" fill="#ffa9bb"/><ellipse cx="46.300" cy="58" rx="1.500" ry="2.200" fill="#b8586e"/><ellipse cx="53.700" cy="58" rx="1.500" ry="2.200" fill="#b8586e"/><path d="M46 67.500Q50 70.500 54 67.500" fill="none" stroke="${E}" stroke-width="1.800" stroke-linecap="round"/>`,'','',`<path d="M69 88Q78 90 78 84T84 82" fill="none" stroke="#ffb3c3" stroke-width="3" stroke-linecap="round"/>`],
+turtle:['아기 거북이',0,'#cdeea9','#fff3c4','',open(57),`<path d="M42 13Q38 5 47 6Q50 -1 54 6Q62 5 58 13Z" fill="#ff9fb2"/><circle cx="50" cy="9.500" r="2.600" fill="#ffe27a"/>`,'',`<ellipse cx="50" cy="83" rx="32" ry="18" fill="#6cc09a"/><path d="M24 76 32 82 26 92M76 76 68 82 74 92" fill="none" stroke="#a5dfc4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`],
+penguin:['아기 펭귄',0,'#9db4ea','#ffffff',`<path d="M50 14Q42 6 47 0Q51 3 51 7Q56 1 59 5Q58 11 50 14Z" fill="#9db4ea"/>`,beak(),`<path d="M33 73Q50 82 67 73L68 78Q50 88 32 78Z" fill="#ff8f8f"/><path d="M61 79 70 77 71 91 63 92Z" fill="#ff8f8f"/>`,`<path d="M50 30Q38 20 25 31Q14 46 24 60Q34 72 50 72T76 60Q86 46 75 31Q62 20 50 30Z" fill="#fff"/>`,soft('M30 80 19 88 30 93Z','#86a0dd',5)+soft('M70 80 81 88 70 93Z','#86a0dd',5)],
+panda:['아기 판다',1,'#fffdf8','#ffffff',round('#5a5468','#5a5468',12.5),nose(E),`<path d="M50 13Q56 2 68 4Q64 14 50 13Z" fill="#8fd07a"/><path d="M50 13Q46 5 38 5Q40 13 50 13Z" fill="#a9e08f"/>`,`<ellipse cx="32" cy="50" rx="11.500" ry="13" fill="#5a5468" transform="rotate(24 32 50)"/><ellipse cx="68" cy="50" rx="11.500" ry="13" fill="#5a5468" transform="rotate(-24 68 50)"/>`,''],
+fox:['아기 여우',1,'#ffb37a','#fff6ea',tri('#ffb37a','#7a5866'),nose(E),curl('#ff9a55'),`<path d="M12.500 50Q32 47 50 61Q68 47 87.500 50Q83 76 50 76T12.500 50Z" fill="#fff6ea"/>`,`<path d="M66 92Q94 98 95 72Q86 64 78 74Q74 84 64 86Z" fill="#ffb37a"/><path d="M95 73Q87 64 79 73Q84 80 92 82Q95 78 95 73Z" fill="#fff6ea"/>`],
+owl:['아기 부엉이',1,'#d9b795','#fbeed6',soft('M18 30 16 9 38 17Z','#bd9570',6)+soft('M82 30 84 9 62 17Z','#bd9570',6),beak('#ffb347',3.6),`<path d="M42 82 46 85.500 50 82 54 85.500 58 82M44 89 47 91.500 50 89 53 91.500 56 89" fill="none" stroke="#d9b795" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`,`<circle cx="33" cy="49" r="16" fill="#fff8ec"/><circle cx="67" cy="49" r="16" fill="#fff8ec"/>`,soft('M31 79 20 84 30 94Z','#bd9570',5)+soft('M69 79 80 84 70 94Z','#bd9570',5)],
+koala:['아기 코알라',1,'#c9d4e6','#f5f8fc',round('#c9d4e6','#ffdce6',15,17,28)+'<path d="M5 37 9 44 12 40 16 46 19 41M95 37 91 44 88 40 84 46 81 41" fill="none" stroke="#c9d4e6" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>',`<ellipse cx="50" cy="55.500" rx="5" ry="6.800" fill="#665f78"/><ellipse cx="48.500" cy="52.500" rx="1.300" ry="2" fill="#fff" opacity=".7"/><path d="M45.500 65Q50 68.500 54.500 65" fill="none" stroke="${E}" stroke-width="1.900" stroke-linecap="round"/>`,`<path d="M43 14Q47 4 50 10Q54 3 57 14Z" fill="#c9d4e6"/>`],
+hedgehog:['아기 고슴도치',1,'#fdebd2','#fff8ee','',muzzle('#fff8ee'),`<path d="M50 7C45 1 40 5 43 10L50 16 57 10C60 5 55 1 50 7Z" fill="#ff7f8f"/>`,`<path d="M16 38Q22 22 34 26Q42 20 50 27Q58 20 66 26Q78 22 84 38Q74 8 50 10T16 38Z" fill="#b98d6c"/>`,soft('M50 1 40 8 29 4 25 14 13 14 14 27 3 33 9 44 1 55 12 62 9 75 22 78 28 88H72L78 78 91 75 88 62 99 55 91 44 97 33 86 27 87 14 75 14 71 4 60 8Z','#b98d6c',4)],
+dino:['아기 공룡',2,'#a3e2c5','#fff6c8',soft('M50 0 43 13H57Z','#ffb088',5)+soft('M29 5 28 18 40 13Z','#ffb088',5)+soft('M71 5 72 18 60 13Z','#ffb088',5),`<circle cx="47" cy="56" r="1.200" fill="${E}"/><circle cx="53" cy="56" r="1.200" fill="${E}"/>`+open(60),`<circle cx="36" cy="24" r="2.800" fill="#7ccfa8"/><circle cx="44" cy="20" r="1.900" fill="#7ccfa8"/><circle cx="65" cy="23" r="2.400" fill="#7ccfa8"/>`,'',`<path d="M64 92Q88 98 93 78Q84 84 66 82Z" fill="#a3e2c5"/>`+soft('M80 82 82 76 86 81Z','#ffb088',3)],
+dragon:['아기 용',2,'#d3bcf7','#fff4cf',`<path d="M27 21Q19 10 24 1Q32 6 38 15ZM73 21Q81 10 76 1Q68 6 62 15Z" fill="#ffd75e"/>`,`<circle cx="47" cy="56" r="1.200" fill="${E}"/><circle cx="53" cy="56" r="1.200" fill="${E}"/>`+smile(60)+`<path d="M55 61.500 56.500 65 58.500 61.300Z" fill="#fff" stroke="${E}" stroke-width=".7" stroke-linejoin="round"/>`,`<path d="M44 15Q47 6 50 12Q53 6 56 15Z" fill="#b797ee"/>`,'',`<path d="M32 86Q18 62 4 74Q11 75 11 82Q18 80 20 88Q26 86 32 92ZM68 86Q82 62 96 74Q89 75 89 82Q82 80 80 88Q74 86 68 92Z" fill="#b797ee"/>`],
+unicorn:['아기 유니콘',2,'#fffafc','#ffeaf4',soft('M20 28 19 10 37 17Z','#fffafc',6)+soft('M80 28 81 10 63 17Z','#fffafc',6)+soft('M23 22 22.500 14 30 17Z','#ffc7da',3)+`<path d="M78 18Q100 26 94 46Q102 60 90 74Q80 62 80 48Z" fill="#a9d8ff"/><path d="M76 16Q92 28 87 46Q94 60 85 68Q76 56 76 40Z" fill="#ffc0dc"/>`,`<ellipse cx="50" cy="61" rx="13" ry="7.500" fill="#ffe3ef"/><circle cx="46" cy="59" r="1.200" fill="#c97a95"/><circle cx="54" cy="59" r="1.200" fill="#c97a95"/><path d="M46.500 63.500Q50 66.500 53.500 63.500" fill="none" stroke="${E}" stroke-width="1.700" stroke-linecap="round"/>`,`<path d="M50 -7 44.500 16H55.500Z" fill="#ffd75e" stroke="#ffd75e" stroke-width="2" stroke-linejoin="round"/><path d="M47.500 6 53 3.500M46 12 54.500 9" stroke="#fff" stroke-width="1.800" stroke-linecap="round"/><path d="M49 16Q34 11 24 27Q34 31 42 26Q41 22 49 16Z" fill="#c9b0f7"/><path d="M50 16Q60 13 67 23Q58 28 52 23Z" fill="#ffc0dc"/>`,'',`<path d="M68 86Q84 82 86 94Q76 100 66 92Z" fill="#a9d8ff"/>`]};
 const RARE=['','드문 친구','아주 특별한 친구'];
+const DARKLEG={panda:'#5a5468'}, FOOT={chick:'#ffa63d',duck:'#ffa63d',penguin:'#ffa63d',owl:'#ffb347'};
 function pet(k,shut){
-  const [,,c,b,behind,face,front,mask='',eye]=PET[k], ey=k==='frog'?'':[37,63].map(x=>shut?`<path d="M${x-4} 41Q${x} 45 ${x+4} 41" fill="none" stroke="${eye||E}" stroke-width="2.200" stroke-linecap="round"/>`:`<ellipse cx="${x}" cy="40" rx="3.400" ry="4.200" fill="${eye||E}"/><circle cx="${x+1.2}" cy="38.400" r="1.300" fill="${eye?E:'#fff'}"/>`).join('');
-  return `${behind}<ellipse cx="50" cy="76" rx="24" ry="20" fill="${c}"/><ellipse cx="50" cy="80" rx="14" ry="13" fill="${b}"/><ellipse cx="50" cy="38" rx="31" ry="26" fill="${c}"/>${mask}${ey}<ellipse cx="28" cy="49" rx="4.800" ry="3" fill="#ff8fa3" opacity=".7"/><ellipse cx="72" cy="49" rx="4.800" ry="3" fill="#ff8fa3" opacity=".7"/>${face}${front}`;
+  const [,,c,b,behind,face,front='',mask='',tail='']=PET[k],[dx,ey]=k==='frog'?[20,21]:[17,49],leg=DARKLEG[k]||c;
+  // big wet eyes: a dark pearl, a warm glow at the bottom and two lights
+  const eyes=[50-dx,50+dx].map(x=>shut?`<path d="M${x-5} ${ey+1}Q${x} ${ey+6} ${x+5} ${ey+1}" fill="none" stroke="${k==='panda'?'#fff':E}" stroke-width="2.200" stroke-linecap="round"/>`
+    :`${k==='panda'?`<ellipse cx="${x}" cy="${ey}" rx="7.200" ry="8.200" fill="#fff"/>`:''}<ellipse cx="${x}" cy="${ey}" rx="5.900" ry="7" fill="${E}"/><ellipse cx="${x}" cy="${ey+3.6}" rx="3.700" ry="2.400" fill="#8a6f8c" opacity=".75"/><circle cx="${x+1.9}" cy="${ey-2.6}" r="2.400" fill="#fff"/><circle cx="${x-2.2}" cy="${ey+2.2}" r="1.200" fill="#fff"/>`).join('');
+  const by=k==='frog'?48:60;
+  return `${tail}<ellipse cx="50" cy="84" rx="20" ry="14.500" fill="${c}"/><ellipse cx="50" cy="87" rx="12" ry="9.500" fill="${b}"/><g fill="${FOOT[k]||leg}"><ellipse cx="40" cy="96.500" rx="6.800" ry="3.700"/><ellipse cx="60" cy="96.500" rx="6.800" ry="3.700"/></g>${tail.includes('80 19')||tail.includes('80 18')||tail.includes('79 20')?'':`<ellipse cx="33.500" cy="84" rx="4.600" ry="7.500" fill="${leg}" transform="rotate(26 33.500 84)"/><ellipse cx="66.500" cy="84" rx="4.600" ry="7.500" fill="${leg}" transform="rotate(-26 66.500 84)"/>`}<ellipse cx="50" cy="75.500" rx="19" ry="4" fill="#5a3a2a" opacity=".1"/>
+  ${behind}<path d="M50 12C75 12 90 27 89 47C88 67 72 76 50 76S12 67 11 47C10 27 25 12 50 12Z" fill="${c}"/>${mask}${eyes}<g fill="#ff8fa3" opacity=".6"><ellipse cx="22" cy="${by}" rx="6" ry="3.800"/><ellipse cx="78" cy="${by}" rx="6" ry="3.800"/></g>${face}${front}`;
 }
 
 /* the egg, 0 0 is the middle */
@@ -258,7 +268,7 @@ function eggDraw(p){
   const last=S.buddy||S.pets[S.pets.length-1]?.k;
   $('buddy').innerHTML=last&&m!=='born'?`<g class="box hop">${pet(last,m==='rest')}</g>`:'';
   
-  $('egg').innerHTML=m==='born'?`<g transform="translate(131 96) scale(1.500)"><g class="box hop">${pet(S.pets[S.born].k)}</g></g>${DEFS}<g transform="translate(206 188)"><g clip-path="url(#cb)"><g transform="translate(0 12)">${shell(S.pets[S.born].k)}</g></g></g>`
+  $('egg').innerHTML=m==='born'?`<g transform="translate(131 78) scale(1.500)"><g class="box hop">${pet(S.pets[S.born].k)}</g></g>${DEFS}<g transform="translate(206 188)"><g clip-path="url(#cb)"><g transform="translate(0 12)">${shell(S.pets[S.born].k)}</g></g></g>`
     :m==='rest'?'':`${DEFS}<g transform="translate(206 180) scale(1.120)"><g class="box" id="squish"><g class="box ${m==='run'?'rock':''}">${shell(S.now?.k)}${crack(p)}</g></g></g>`;
 }
 const ACT={idle:[['start','품기 시작',1]],run:[['stop','그만하기']],born:[['rest','5분 쉬기'],['next','다음 알 품기',1]],rest:[['restEnd','쉬기 끝내기',1]]};
@@ -274,8 +284,8 @@ function draw(){
   const b=S.pets[S.born],first=b&&S.pets.findIndex(p=>p.k===b.k)===S.born;
   if(m==='born'&&document.activeElement!==$('petName'))$('petName').value=b.n;
   $('say').textContent={idle:'이 시간 동안 톡톡 두드리면 알이 깨져요',run:'',rest:'물 한 잔 마시고 기지개를 켜요',
-    born:b?`${[RARE[PET[b.k][1]],first?'처음 만났어요!':`${S.pets.filter(p=>p.k===b.k).length}번째 만남이에요`].filter(Boolean).join(', ')} ${span(b.m)} 동안 ${b.c?b.c.toLocaleString()+'번 두드렸어요':'집중했어요'}.`:''}[m];
-  $('clock').style.fontSize=m==='born'?'clamp(28px,8.4vw,40px)':'';
+    born:b?`${[RARE[PET[b.k][1]],first?'처음 만났어요!':`${S.pets.filter(p=>p.k===b.k).length}번째 만남이에요.`].filter(Boolean).join(', ')} ${span(b.m)} 동안 ${b.c?b.c.toLocaleString()+'번 두드렸어요':'집중했어요'}.`:''}[m];
+  $('clock').style.fontSize=m==='born'?'clamp(24px,7.3vw,38px)':'';
   $('note').textContent={idle:'오래 품을수록 특별한 친구가 나올 확률이 높아져요.',run:' ',born:'',rest:''}[m];$('note').hidden=!$('note').textContent;
   stats();zoo();tick();screenOn();
 }
@@ -311,7 +321,7 @@ async function finish(){
     if(!still){
       $('egg').innerHTML=`${DEFS}<g transform="translate(206 180) scale(1.120)"><g class="box" id="shake">${shell(n.k)}${crack(1)}</g></g>`;
       $('shake').animate([0,-7,7,-9,9,-9,9,-5,0].map(r=>({transform:`rotate(${r}deg)`})),{duration:1100,easing:'ease-in-out'});navigator.vibrate?.([60,80,60,80,120]);await wait(1100);
-      $('egg').innerHTML=`<g transform="translate(131 96) scale(1.500)"><g class="box" id="pop">${pet(n.k)}</g></g>${DEFS}<g transform="translate(206 188)"><g clip-path="url(#cb)">${shell(n.k)}</g><g id="lid" class="box"><g clip-path="url(#ct)">${shell(n.k)}</g></g></g>`;
+      $('egg').innerHTML=`<g transform="translate(131 78) scale(1.500)"><g class="box" id="pop">${pet(n.k)}</g></g>${DEFS}<g transform="translate(206 188)"><g clip-path="url(#cb)">${shell(n.k)}</g><g id="lid" class="box"><g clip-path="url(#ct)">${shell(n.k)}</g></g></g>`;
       $('lid').animate([{transform:'none',opacity:1},{transform:'translate(46px,-70px) rotate(50deg)',opacity:1,offset:.6},{transform:'translate(70px,-20px) rotate(120deg)',opacity:0}],{duration:900,easing:'ease-out',fill:'forwards'});
       $('pop').animate([{transform:'translateY(46px) scale(.5)'},{transform:'translateY(-10px) scale(1.080)',offset:.6},{transform:'none'}],{duration:800,easing:'ease-out'});
     }
@@ -328,12 +338,12 @@ function stats(){
 function zoo(){
   const cnt={};S.pets.forEach(p=>cnt[p.k]=(cnt[p.k]||0)+1);const ks=Object.keys(PET),met=ks.filter(k=>cnt[k]).length;
   $('zooText').textContent=met?`${ks.length}종 중 ${met}종을 만났어요. 누르면 태어난 날을 볼 수 있어요.`:`모두 ${ks.length}종의 친구가 알 속에서 기다려요.`;
-  $('zoo').innerHTML=ks.map(k=>cnt[k]?`<button data-k="${k}" aria-pressed="${S.buddy===k}"><svg viewBox="0 -8 100 108" aria-hidden="true">${pet(k)}</svg>${PET[k][0]}<small>${cnt[k]}마리</small></button>`
+  $('zoo').innerHTML=ks.map(k=>cnt[k]?`<button data-k="${k}" aria-pressed="${S.buddy===k}"><svg viewBox="-2 -14 104 116" aria-hidden="true">${pet(k)}</svg>${PET[k][0]}<small>${cnt[k]}마리</small></button>`
     :`<button disabled aria-label="아직 만나지 못한 친구${PET[k][1]?', '+RARE[PET[k][1]]:''}"><svg viewBox="-54 -68 108 132" aria-hidden="true" style="width:58px"><path d="${SHELL}" fill="#9aa8a0" opacity=".45"/><text y="16" text-anchor="middle" font-size="44" fill="var(--paper)" font-family="inherit">?</text></svg>${RARE[PET[k][1]]||'아직 몰라요'}</button>`).join('');
 }
 let cur='';
 $('zoo').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=cur=b.dataset.k,ps=S.pets.filter(p=>p.k===k).reverse();
-  $('dPic').setAttribute('viewBox','0 -8 100 108');$('dPic').innerHTML=pet(k);$('dName').textContent=PET[k][0];$('dSub').textContent=[RARE[PET[k][1]],`${ps.length}마리를 만났어요`].filter(Boolean).join(', ');
+  $('dPic').setAttribute('viewBox','-2 -14 104 116');$('dPic').innerHTML=pet(k);$('dName').textContent=PET[k][0];$('dSub').textContent=[RARE[PET[k][1]],`${ps.length}마리를 만났어요`].filter(Boolean).join(', ');
   $('dList').innerHTML=ps.map(p=>{const d=new Date(p.t);return `<li>${esc(p.n||'이름 없는 친구')}<br><span class="sub">${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일, ${span(p.m)}${p.c?`, ${p.c.toLocaleString()}번 톡톡`:''}${p.w?' '+esc(p.w):''}</span></li>`}).join('');
   $('dBuddy').textContent=S.buddy===k?'둥지 옆에서 내보내기':'둥지 옆에 두기';$('card').showModal()};
 $('dBuddy').onclick=()=>{S.buddy=S.buddy===cur?'':cur;save();shown='';draw();$('card').close();scrollTo({top:0,behavior:still?'auto':'smooth'})};
@@ -400,7 +410,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();$('iText').textCon
 addEventListener('appinstalled',()=>$('install').hidden=true);
 
 /* Change APP_VERSION with every update: an open app compares it with the copy on the server. */
-var APP_VERSION = '2026.12.23-2';
+var APP_VERSION = '2026.12.23-3';
 $('ver').textContent='버전 '+APP_VERSION;
 var checked=0;
 async function checkUpdate(){
