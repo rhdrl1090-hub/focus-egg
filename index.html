@@ -210,7 +210,7 @@ function clean(o){
   s.buddy=PET[o.buddy]?o.buddy:'';s.sound=o.sound!==false;s.awake=o.awake!==false;s.rest=o.rest>0?o.rest:0;
   s.gap=[3,10,60].includes(o.gap)?o.gap:10;
   // eggs from the first version stored an end time instead of the time left
-  const n=o.now;if(n&&PET[n.k]&&n.dur>0&&(n.left>=0&&n.left!==null||n.end>0))s.now={k:n.k,dur:n.dur,left:Math.min(n.dur,n.left??Math.max(0,n.end-Date.now())),taps:n.taps>0?Math.round(n.taps):0,task:String(n.task||'').slice(0,30)};
+  const n=o.now;if(n&&PET[n.k]&&n.dur>0&&(n.left>=0&&n.left!==null||n.end>0))s.now={k:n.k,dur:n.dur,left:Math.min(n.dur,n.left??Math.max(0,n.end-Date.now())),taps:n.taps>0?Math.round(n.taps):0,p:n.p===true,task:String(n.task||'').slice(0,30)};
   if(Number.isInteger(o.born)&&s.pets[o.born])s.born=o.born;return s;
 }
 const read=()=>{try{return clean(JSON.parse(localStorage.getItem(KEY)||'null'))}catch{return FRESH()}};
@@ -230,7 +230,7 @@ function flow(){
   S.now.left=Math.max(0,S.now.left-add);if(t-saved>5000||t<saved){saved=t;save()}
 }
 const credit=(m,t)=>{if(m>0){const d=day(t);S.days[d]=(S.days[d]||0)+m;S.total+=m}};
-const mode=()=>S.born!==null?'born':S.now?'run':S.rest?'rest':'idle';
+const mode=()=>S.born!==null?'born':S.now?(S.now.p?'pause':'run'):S.rest?'rest':'idle';
 
 /* longer eggs have better odds of a special friend; friends not met yet come first more often */
 function choose(min){
@@ -271,7 +271,7 @@ function eggDraw(p){
   $('egg').innerHTML=m==='born'?`<g transform="translate(131 78) scale(1.500)"><g class="box hop">${pet(S.pets[S.born].k)}</g></g>${DEFS}<g transform="translate(206 188)"><g clip-path="url(#cb)"><g transform="translate(0 12)">${shell(S.pets[S.born].k)}</g></g></g>`
     :m==='rest'?'':`${DEFS}<g transform="translate(206 180) scale(1.120)"><g class="box" id="squish"><g class="box ${m==='run'?'rock':''}">${shell(S.now?.k)}${crack(p)}</g></g></g>`;
 }
-const ACT={idle:[['start','품기 시작',1]],run:[['stop','그만하기']],born:[['rest','5분 쉬기'],['next','다음 알 품기',1]],rest:[['restEnd','쉬기 끝내기',1]]};
+const ACT={idle:[['start','품기 시작',1]],run:[['pause','멈추기'],['stop','그만하기']],pause:[['stop','그만하기'],['go','이어서 품기',1]],born:[['rest','5분 쉬기'],['next','다음 알 품기',1]],rest:[['restEnd','쉬기 끝내기',1]]};
 function draw(){
   const m=mode(),n=S.now;
   $('acts').innerHTML=ACT[m].map(([a,t,g])=>`<button data-a="${a}" class="${g?'go':''}">${t}</button>`).join('');
@@ -283,10 +283,10 @@ function draw(){
   }
   const b=S.pets[S.born],first=b&&S.pets.findIndex(p=>p.k===b.k)===S.born;
   if(m==='born'&&document.activeElement!==$('petName'))$('petName').value=b.n;
-  $('say').textContent={idle:'이 시간 동안 톡톡 두드리면 알이 깨져요',run:'',rest:'물 한 잔 마시고 기지개를 켜요',
+  $('say').textContent={idle:'이 시간 동안 톡톡 두드리면 알이 깨져요',run:'',pause:'잠깐 멈췄어요. 알은 그대로 기다려요',rest:'물 한 잔 마시고 기지개를 켜요',
     born:b?`${[RARE[PET[b.k][1]],first?'처음 만났어요!':`${S.pets.filter(p=>p.k===b.k).length}번째 만남이에요.`].filter(Boolean).join(', ')} ${span(b.m)} 동안 ${b.c?b.c.toLocaleString()+'번 두드렸어요':'집중했어요'}.`:''}[m];
   $('clock').style.fontSize=m==='born'?'clamp(24px,7.3vw,38px)':'';
-  $('note').textContent={idle:'오래 품을수록 특별한 친구가 나올 확률이 높아져요.',run:' ',born:'',rest:''}[m];$('note').hidden=!$('note').textContent;
+  $('note').textContent={idle:'오래 품을수록 특별한 친구가 나올 확률이 높아져요.',run:' ',pause:'멈춘 동안에는 두드려도 시간이 흐르지 않아요.',born:'',rest:''}[m];$('note').hidden=!$('note').textContent;
   stats();zoo();tick();screenOn();
 }
 const mmss=ms=>{const s=Math.ceil(ms/1000);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
@@ -304,9 +304,9 @@ function tick(){
   if(m==='run'&&left()<=0)return finish();
   if(m==='rest'&&S.rest<=Date.now()){S.rest=0;save();chime([660,880]);navigator.vibrate?.(150);toast('쉬는 시간이 끝났어요. 다음 알을 품어 볼까요?');return draw()}
   if(m==='run'){p=1-left()/S.now.dur;t=mmss(left());const on=isWarm();if(on!==wasWarm){wasWarm=on;screenOn()}
-    put('say',!on?'화면을 톡톡 두드리면 시간이 흘러요':S.now.task?`${S.now.task}, 집중하는 중`:'알이 조금씩 깨지고 있어요');put('note',`${S.now.taps?S.now.taps.toLocaleString()+'번 두드렸어요. ':''}${gapName(S.gap)} 넘게 쉬면 시간이 멈춰요.`)}else if(m==='rest')t=mmss(S.rest-Date.now());else if(m==='born'){p=1;const b=S.pets[S.born];t=`${ga(PET[b.k][0])} 태어났어요!`}else t=`${S.min}분`;
-  put('clock',t);$('clock').className=m==='run'&&!isWarm()?'cold':'';$('egg').setAttribute('class',m!=='run'?'':!isWarm()?'cold':p>=.9?'near':'');
-  document.title=m==='run'||m==='rest'?`${t} 집중 알 품기`:'집중 알 품기';
+    put('say',!on?'화면을 톡톡 두드리면 시간이 흘러요':S.now.task?`${S.now.task}, 집중하는 중`:'알이 조금씩 깨지고 있어요');put('note',`${S.now.taps?S.now.taps.toLocaleString()+'번 두드렸어요. ':''}${gapName(S.gap)} 넘게 쉬면 시간이 멈춰요.`)}else if(m==='pause'){p=1-left()/S.now.dur;t=mmss(left())}else if(m==='rest')t=mmss(S.rest-Date.now());else if(m==='born'){p=1;const b=S.pets[S.born];t=`${ga(PET[b.k][0])} 태어났어요!`}else t=`${S.min}분`;
+  put('clock',t);$('clock').className=m==='pause'||m==='run'&&!isWarm()?'cold':'';$('egg').setAttribute('class',m!=='run'?'':!isWarm()?'cold':p>=.9?'near':'');
+  document.title=m==='run'||m==='pause'||m==='rest'?`${t} 집중 알 품기`:'집중 알 품기';
   if(!busy)sky(p);eggDraw(p);const d=new Date().getDate();if(d!==done){done=d;stats()}
 }
 async function finish(){
@@ -354,6 +354,8 @@ let sure=0;
 const act={
   start(){let v=S.min;if(!$('own').hidden){v=Math.round(+$('ownMin').value);if(!(v>=5&&v<=180)){$('ownMin').focus();return toast('5분부터 180분까지 정할 수 있어요.')}S.min=v}
     S.rest=0;S.now={k:choose(v),dur:v*60000,left:v*60000,taps:0,task:S.task.trim()};last=Date.now();warm=last+S.gap*1000;held=false},
+  pause(){held=false;warm=0;S.now.p=true},
+  go(){S.now.p=false;last=Date.now();warm=last+S.gap*1000},
   stop(){if(Date.now()-sure>4000){sure=Date.now();toast('한 번 더 누르면 이 알은 다음에 품어요. 집중한 시간은 남아요.');return true}
     sure=0;const m=Math.floor((S.now.dur-left())/60000);credit(m,Date.now());S.now=null;toast(m?`${span(m)} 집중했어요. 잘했어요!`:'괜찮아요. 준비되면 다시 품어요.')},
   next(){S.born=null},rest(){S.born=null;S.rest=Date.now()+300000},restEnd(){S.rest=0}};
@@ -410,7 +412,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();$('iText').textCon
 addEventListener('appinstalled',()=>$('install').hidden=true);
 
 /* Change APP_VERSION with every update: an open app compares it with the copy on the server. */
-var APP_VERSION = '2026.12.23-3';
+var APP_VERSION = '2026.12.23-4';
 $('ver').textContent='버전 '+APP_VERSION;
 var checked=0;
 async function checkUpdate(){
